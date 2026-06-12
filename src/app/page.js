@@ -1,42 +1,20 @@
+"use client";
+
 import Image from "next/image";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { certificates, experiences, projects } from "./data";
 import MusicPlayer from "./MusicPlayer";
 
-const projects = [
-  {
-    title: "Fintech Flow Redesign",
-    type: "UX case study",
-    description:
-      "Merancang ulang dashboard transaksi agar tim bisa membaca data penting dalam kurang dari 10 detik.",
-    stack: ["Research", "Wireframe", "Prototype"],
-    accent: "linear-gradient(135deg, #f2dfb0, #7a5a31 58%, #111111)",
-  },
-  {
-    title: "Travel Booking Experience",
-    type: "Mobile app design",
-    description:
-      "Menyusun alur booking wisata yang lebih singkat dengan filter visual, itinerary, dan checkout jelas.",
-    stack: ["User Flow", "Design System", "Usability"],
-    accent: "linear-gradient(135deg, #ffffff, #d6b56d 48%, #191919)",
-  },
-  {
-    title: "Learning Product Interface",
-    type: "Product design",
-    description:
-      "Mendesain pengalaman belajar dengan progress yang mudah dipahami, modul rapi, dan quiz interaktif.",
-    stack: ["UI Audit", "Interaction", "Testing"],
-    accent: "linear-gradient(135deg, #9a7042, #242424 54%, #f2dfb0)",
-  },
-];
-
 const skills = [
-  "User Research",
-  "Wireframing",
-  "Prototyping",
-  "Figma",
-  "UI Design",
-  "UX Writing",
-  "Design System",
-  "Usability Test",
+  { name: "User Research", level: 86 },
+  { name: "Wireframing", level: 90 },
+  { name: "Prototyping", level: 88 },
+  { name: "Figma", level: 92 },
+  { name: "UI Design", level: 91 },
+  { name: "UX Writing", level: 80 },
+  { name: "Design System", level: 84 },
+  { name: "Usability Test", level: 78 },
 ];
 
 const designProcess = [
@@ -44,43 +22,90 @@ const designProcess = [
     step: "01",
     title: "Discover",
     text: "Memahami kebutuhan user, masalah bisnis, dan konteks produk sebelum membuat visual.",
+    output: "Interview, notes, dan daftar masalah utama.",
   },
   {
     step: "02",
     title: "Define",
     text: "Merangkum insight menjadi user flow, problem statement, dan prioritas fitur.",
+    output: "User flow, scope, dan prioritas desain.",
   },
   {
     step: "03",
     title: "Design",
     text: "Membuat wireframe, visual UI, prototype, dan micro-interaction yang terasa natural.",
+    output: "Wireframe, UI screen, dan prototype.",
   },
   {
     step: "04",
     title: "Validate",
     text: "Menguji desain, membaca feedback, lalu memperbaiki detail sampai pengalaman lebih mulus.",
-  },
-];
-
-const timeline = [
-  {
-    year: "2024",
-    title: "Mulai mendalami prinsip UI/UX",
-    text: "Belajar layout, hierarchy, color system, dan bagaimana desain membantu user mengambil keputusan.",
-  },
-  {
-    year: "2025",
-    title: "Membangun prototype dan design system",
-    text: "Membuat komponen yang konsisten, alur interaksi, dan dokumentasi desain untuk produk digital.",
-  },
-  {
-    year: "2026",
-    title: "Fokus ke experience yang lebih manusiawi",
-    text: "Menggabungkan riset ringan, visual premium, motion, dan validasi agar desain terasa matang.",
+    output: "Feedback, revisi, dan catatan improvement.",
   },
 ];
 
 export default function Home() {
+  const [projectQuery, setProjectQuery] = useState("");
+  const [projectCategory, setProjectCategory] = useState("All");
+  const [activeProcess, setActiveProcess] = useState(0);
+  const [contactData, setContactData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const [contactMessage, setContactMessage] = useState("");
+
+  const filteredProjects = useMemo(() => {
+    const query = projectQuery.trim().toLowerCase();
+
+    return projects.filter((project) => {
+      const matchesCategory =
+        projectCategory === "All" || project.category === projectCategory;
+      const searchableText = [
+        project.title,
+        project.type,
+        project.description,
+        project.category,
+        project.year,
+        ...project.stack,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return matchesCategory && (!query || searchableText.includes(query));
+    });
+  }, [projectCategory, projectQuery]);
+
+  const projectCategories = useMemo(() => {
+    const categories = [...new Set(projects.map((project) => project.category))];
+
+    return [
+      { name: "All", count: projects.length },
+      ...categories.map((category) => ({
+        name: category,
+        count: projects.filter((project) => project.category === category).length,
+      })),
+    ];
+  }, []);
+
+  const featuredSkill = skills.reduce((highest, skill) =>
+    skill.level > highest.level ? skill : highest
+  );
+
+  const handleContactSubmit = (event) => {
+    event.preventDefault();
+
+    if (!contactData.name.trim() || !contactData.email.trim() || !contactData.message.trim()) {
+      setContactMessage("Lengkapi nama, email, dan pesan dulu ya.");
+      return;
+    }
+
+    setContactMessage(
+      `Terima kasih, ${contactData.name}. Pesan kamu sudah siap dikirim.`
+    );
+    setContactData({ name: "", email: "", message: "" });
+  };
+
   return (
     <main className="portfolio-shell">
       <div className="noise" />
@@ -90,14 +115,15 @@ export default function Home() {
 
       <nav className="nav">
         <a className="brand" href="#home" aria-label="Kembali ke hero">
-          <span className="brand-mark">R</span>
+          <span className="brand-mark">A</span>
           <span>Arya Dev</span>
         </a>
         <div className="nav-links" aria-label="Navigasi utama">
           <a href="#projects">Project</a>
           <a href="#process">Proses</a>
+          <a href="#experience">Experience</a>
+          <a href="#certificates">Certificate</a>
           <a href="#skills">Skill</a>
-          <a href="#music">Musik</a>
         </div>
       </nav>
 
@@ -182,7 +208,7 @@ export default function Home() {
       <section className="marquee-band" aria-label="Keahlian utama">
         <div className="marquee-track">
           {[...skills, ...skills].map((skill, index) => (
-            <span key={`${skill}-${index}`}>{skill}</span>
+            <span key={`${skill.name}-${index}`}>{skill.name}</span>
           ))}
         </div>
       </section>
@@ -215,8 +241,34 @@ export default function Home() {
           <p className="eyebrow">Selected Case Studies</p>
           <h2>Project desain yang fokus ke clarity, flow, dan delight.</h2>
         </div>
+        <div className="project-tools reveal-up delay-1">
+          <label className="project-search">
+            <span>Cari project</span>
+            <input
+              type="search"
+              value={projectQuery}
+              onChange={(event) => setProjectQuery(event.target.value)}
+              placeholder="Judul, kategori, atau tools"
+            />
+          </label>
+          <div className="category-tabs" aria-label="Filter kategori project">
+            {projectCategories.map((category) => (
+              <button
+                key={category.name}
+                type="button"
+                className={projectCategory === category.name ? "active" : ""}
+                onClick={() => setProjectCategory(category.name)}
+              >
+                {category.name === "All" ? "Semua" : category.name} ({category.count})
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="result-count">
+          Menampilkan {filteredProjects.length} dari {projects.length} project.
+        </p>
         <div className="project-grid">
-          {projects.map((project, index) => (
+          {filteredProjects.map((project, index) => (
             <article
               className="project-card reveal-up"
               style={{ "--delay": `${index * 120}ms` }}
@@ -244,6 +296,10 @@ export default function Home() {
                 </div>
               </div>
               <p className="project-type">{project.type}</p>
+              <div className="project-meta">
+                <span>{project.category}</span>
+                <span>{project.year}</span>
+              </div>
               <h3>{project.title}</h3>
               <p>{project.description}</p>
               <div className="stack-list">
@@ -251,8 +307,19 @@ export default function Home() {
                   <span key={item}>{item}</span>
                 ))}
               </div>
+              <div className="project-actions">
+                <Link href={`/projects/${project.id}`}>Detail Project</Link>
+                <a href={project.liveDemo} target="_blank" rel="noreferrer">
+                  Live Demo
+                </a>
+              </div>
             </article>
           ))}
+          {!filteredProjects.length ? (
+            <p className="empty-state">
+              Tidak ada project yang cocok dengan pencarian.
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -261,10 +328,34 @@ export default function Home() {
           <p className="eyebrow">Design Process</p>
           <h2>Dari riset kecil sampai prototype yang siap diuji.</h2>
         </div>
+        <div className="process-tabs" aria-label="Pilih tahapan proses desain">
+          {designProcess.map((item, index) => (
+            <button
+              key={item.step}
+              type="button"
+              className={activeProcess === index ? "active" : ""}
+              onClick={() => setActiveProcess(index)}
+            >
+              {item.step} {item.title}
+            </button>
+          ))}
+        </div>
+        <article className="process-detail reveal-up delay-1">
+          <span>{designProcess[activeProcess].step}</span>
+          <div>
+            <h3>{designProcess[activeProcess].title}</h3>
+            <p>{designProcess[activeProcess].text}</p>
+            <strong>{designProcess[activeProcess].output}</strong>
+          </div>
+        </article>
         <div className="process-grid">
           {designProcess.map((item, index) => (
             <article
-              className="process-card reveal-up"
+              className={
+                activeProcess === index
+                  ? "process-card reveal-up active"
+                  : "process-card reveal-up"
+              }
               style={{ "--delay": `${index * 110}ms` }}
               key={item.step}
             >
@@ -286,15 +377,77 @@ export default function Home() {
             gambar cantik saja.
           </p>
         </div>
-        <div className="skill-cloud">
+        <div className="skill-panel">
+          <div className="skill-score">
+            <span>{featuredSkill.level}%</span>
+            <p>Skill terkuat saat ini: {featuredSkill.name}</p>
+          </div>
+          <div className="skill-cloud">
           {skills.map((skill, index) => (
-            <span
+            <div
               className="skill-pill"
               style={{ "--delay": `${index * 90}ms` }}
-              key={skill}
+              key={skill.name}
             >
-              {skill}
-            </span>
+              <span>{skill.name}</span>
+              <i aria-hidden="true">
+                <b style={{ width: `${skill.level}%` }} />
+              </i>
+              <small>{skill.level}%</small>
+            </div>
+          ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="experience" className="section timeline-section">
+        <div className="section-heading reveal-up">
+          <p className="eyebrow">Experience</p>
+          <h2>Riwayat pengalaman yang disusun sebagai timeline vertikal.</h2>
+        </div>
+        <div className="timeline">
+          {experiences.map((item) => (
+            <article className="timeline-item reveal-up" key={`${item.title}-${item.startDate}`}>
+              <span>{item.type}</span>
+              <div>
+                <div className="timeline-meta">
+                  {item.startDate} - {item.endDate}
+                </div>
+                <h3>{item.title}</h3>
+                <strong>{item.organization}</strong>
+                <p>{item.description}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="certificates" className="section">
+        <div className="section-heading reveal-up">
+          <p className="eyebrow">Certifications</p>
+          <h2>Sertifikat yang pernah diraih lengkap dengan penerbit dan verifikasi.</h2>
+        </div>
+        <div className="certificate-grid">
+          {certificates.map((certificate, index) => (
+            <article
+              className="certificate-card reveal-up"
+              style={{ "--delay": `${index * 110}ms` }}
+              key={certificate.name}
+            >
+              <div className="certificate-image">
+                <span>Certificate</span>
+                <strong>{certificate.name}</strong>
+              </div>
+              <p className="project-type">{certificate.issuer}</p>
+              <h3>{certificate.name}</h3>
+              <div className="project-meta">
+                <span>{certificate.issueDate}</span>
+                <span>{certificate.expireDate || "Tidak expired"}</span>
+              </div>
+              <a href={certificate.verifyUrl} target="_blank" rel="noreferrer">
+                Link Verifikasi
+              </a>
+            </article>
           ))}
         </div>
       </section>
@@ -312,29 +465,38 @@ export default function Home() {
         <MusicPlayer />
       </section>
 
-      <section className="section timeline-section">
-        <div className="section-heading reveal-up">
-          <p className="eyebrow">Journey</p>
-          <h2>Proses belajar yang terus bergerak.</h2>
-        </div>
-        <div className="timeline">
-          {timeline.map((item) => (
-            <article className="timeline-item reveal-up" key={item.year}>
-              <span>{item.year}</span>
-              <div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <section id="contact" className="section contact-section">
         <p className="eyebrow reveal-up">Let&apos;s Build</p>
         <h2 className="reveal-up delay-1">
           Punya ide produk? Mari ubah jadi pengalaman yang jelas dan menarik.
         </h2>
+        <form className="contact-form reveal-up delay-2" onSubmit={handleContactSubmit}>
+          <input
+            type="text"
+            value={contactData.name}
+            onChange={(event) =>
+              setContactData((data) => ({ ...data, name: event.target.value }))
+            }
+            placeholder="Nama"
+          />
+          <input
+            type="email"
+            value={contactData.email}
+            onChange={(event) =>
+              setContactData((data) => ({ ...data, email: event.target.value }))
+            }
+            placeholder="Email"
+          />
+          <textarea
+            value={contactData.message}
+            onChange={(event) =>
+              setContactData((data) => ({ ...data, message: event.target.value }))
+            }
+            placeholder="Ceritakan kebutuhan project"
+          />
+          <button type="submit">Kirim pesan</button>
+          {contactMessage ? <p>{contactMessage}</p> : null}
+        </form>
         <div className="contact-actions reveal-up delay-2">
           <a href="mailto:Arya@example.com">Arya@example.com</a>
           <a href="https://github.com/" target="_blank" rel="noreferrer">
